@@ -42,14 +42,15 @@ export class TerritoryMap {
     this.regions.append('path').attr('class','territory-shape').attr('d',p=>p.path);this.regions.append('title');
     regionLayer.append('path').attr('d',this.landPath).attr('filter','url(#game-map-grain)').attr('opacity',.045).attr('pointer-events','none');
     this.symbols=this.svg.append('g').attr('class','map-symbol-layer').attr('pointer-events','none');this.labelLayer=this.svg.append('g').attr('class','map-label-layer').attr('pointer-events','none');this.factionLayer=this.svg.append('g').attr('class','map-faction-layer').attr('pointer-events','none').attr('aria-hidden','true');
+    this.flagLayer=this.svg.append('g').attr('class','bounty-flags').attr('aria-hidden','true');
     this.zoomBehavior.extent([[0,0],[width,height]]).translateExtent([[-width*.2,-height*.2],[width*1.2,height*1.2]]);this.svg.call(this.zoomBehavior).call(this.zoomBehavior.transform,saved?d3.zoomIdentity.translate(width/2-(saved.x*this.ratio+this.offset[0])*saved.k,height/2-(saved.y*this.ratio+this.offset[1])*saved.k).scale(saved.k):d3.zoomIdentity);this.paint();
   }
-  setWorld(world,uid,source,target){this.world=world;this.uid=uid;this.source=source;this.target=target;this.paint();}
+  setWorld(world,uid,source,target,bountyRoutes=new Map()){this.bountyRoutes=bountyRoutes;this.world=world;this.uid=uid;this.source=source;this.target=target;this.paint();}
   paint(){
     if(!this.world||!this.regions)return;
     if(this.showFactionLabels){const signature=factionSignature(this.world,this.cells);if(signature!==this.factionSignature){this.factionSignature=signature;this.factions=representativeFactions(this.world,this.cells,id=>this.layoutById.get(id)?.neighbors);this.factionFallbacks.clear();}}
     const state=warState(this.world,this.uid,this.source);this.war=state;this.container.dataset.view=this.mode;const sourceTerritory=this.world.territories[this.source];const neighbors=new Set(sourceTerritory?.owner===this.uid?this.layoutById.get(this.source)?.neighbors:[]);
-    this.regions.attr('aria-label',p=>{const t=this.world.territories[p.id],owner=this.world.players[t.owner]?.name||'중립';return `${p.ko}, ${owner}, 병력 ${t.units.length}/${capacityOf(p.id,this.world)}명${neighbors.has(p.id)?', 인접 영토':''}`;}).classed('war-rear',p=>this.mode==='war'&&!state.focus.has(p.id)).classed('war-front',p=>this.mode==='war'&&state.front.has(p.id)).classed('war-open',p=>this.mode==='war'&&state.open.has(p.id)).classed('is-source',p=>p.id===this.source).classed('is-target',p=>p.id===this.target).classed('is-adjacent',p=>neighbors.has(p.id)).classed('is-dimmed',p=>!!this.highlight&&this.world.territories[p.id].owner!==this.highlight).classed('is-status',p=>{const t=this.world.territories[p.id];return t.owner===this.uid&&(this.info==='ready'?t.actionReadyAt<=(this.world.projectedAt||this.world.updatedAt):this.info==='full'?t.units.length>=capacityOf(t.id,this.world):false);});
+    this.regions.attr('aria-label',p=>{const t=this.world.territories[p.id],owner=this.world.players[t.owner]?.name||'중립';return `${p.ko}, ${owner}, 병력 ${t.units.length}/${capacityOf(p.id,this.world)}명${neighbors.has(p.id)?', 인접 영토':''}${this.bountyRoutes?.has(p.id)?', 토벌 목표 · 출발지 보기':''}`;}).classed('war-rear',p=>this.mode==='war'&&!state.focus.has(p.id)).classed('war-front',p=>this.mode==='war'&&state.front.has(p.id)).classed('war-open',p=>this.mode==='war'&&state.open.has(p.id)).classed('is-source',p=>p.id===this.source).classed('is-target',p=>p.id===this.target).classed('is-adjacent',p=>neighbors.has(p.id)).classed('is-dimmed',p=>!!this.highlight&&this.world.territories[p.id].owner!==this.highlight).classed('is-status',p=>{const t=this.world.territories[p.id];return t.owner===this.uid&&(this.info==='ready'?t.actionReadyAt<=(this.world.projectedAt||this.world.updatedAt):this.info==='full'?t.units.length>=capacityOf(t.id,this.world):false);});
     this.regions.select('title').text(p=>`${p.ko} · ${this.world.players[this.world.territories[p.id].owner]?.name||'중립'}`);
     this.regions.select('path').attr('fill',p=>{const t=this.world.territories[p.id];return t.owner?d3.interpolateRgb('#e7e5d1',factionColor(this.world,t.owner))(.56):p.rank==='citadel'?'#e4d8bd':p.rank==='stronghold'?'#d9dfc8':'#e1e3d0';});this.labels();
   }
@@ -65,11 +66,22 @@ export class TerritoryMap {
     const screen=p=>[(p.point[0]*this.ratio+this.offset[0])*k+this.zoom.x,(p.point[1]*this.ratio+this.offset[1])*k+this.zoom.y];
     const candidates=this.cells.map(p=>({...p,screen:screen(p)})).filter(p=>p.screen[0]>10&&p.screen[0]<width-10&&p.screen[1]>10&&p.screen[1]<height-10)
       .sort((a,b)=>Number(b.id===this.source)-Number(a.id===this.source)||Number(b.id===this.target)-Number(a.id===this.target)||Number(neighbors.has(b.id))-Number(neighbors.has(a.id))||Number(this.world.territories[b.id].owner===this.uid)-Number(this.world.territories[a.id].owner===this.uid)||Number(b.major)-Number(a.major));
-    const occupied=[],visible=[];
+    const flags=candidates.filter(p=>this.bountyRoutes?.has(p.id));
+    const flagNodes=this.flagLayer.selectAll('g').data(flags,p=>p.id).join(enter=>{
+      const g=enter.append('g').attr('class','bounty-flag').on('click',(event,p)=>{
+        if(event.defaultPrevented)return;event.stopPropagation();this.onSelect(p.id);
+      });
+      g.append('rect').attr('x',-4).attr('y',-19).attr('width',24).attr('height',23).attr('fill','transparent');
+      g.append('path').attr('d','M0 2V-17L16 -14L12 -9L16 -5L0 -8');
+      g.append('title');return g;
+    });
+    flagNodes.attr('transform',p=>`translate(${p.screen[0]+5},${p.screen[1]-3})`).attr('data-goal',p=>p.id);
+    flagNodes.select('title').text(p=>p.ko+' 토벌 · 출발지 보기');
+    const occupied=flags.map(p=>({x:p.screen[0]+3,y:p.screen[1]-22,w:20,h:21})),visible=[];
     const addCity=p=>{
       const [x,y]=p.screen,important=priority.has(p.id)||neighbors.has(p.id),eligible=important||p.major||k>1.7;
       if(!eligible)return;
-      if(!priority.has(p.id)&&occupied.some(b=>boxesOverlap({x:x-10,y:y-12,w:20,h:23},b,1)))return;
+      if(!priority.has(p.id)&&!this.bountyRoutes?.has(p.id)&&occupied.some(b=>boxesOverlap({x:x-10,y:y-12,w:20,h:23},b,1)))return;
       const count=this.world.territories[p.id].units.length,body=this.mode==='war'?warLabel(this.world,this.uid,this.world.territories[p.id],this.world.projectedAt||this.world.updatedAt):count;
       const label=(p.id===this.source?'출발 ':p.id===this.target?'목표 ':'')+p.ko+' '+body,w=Math.min(width-8,Math.ceil(this.measure(label,11))+12);let position;
       for(const dy of [-14,25,-31,42]){

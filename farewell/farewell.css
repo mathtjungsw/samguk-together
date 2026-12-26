@@ -88,7 +88,10 @@ h2 { margin-top: .65rem; font-size: clamp(2rem, 4.35vw, 3.8rem); line-height: 1.
   padding: 0;
   list-style: none;
 }
-.champions li { display: grid; align-content: center; gap: .7rem; min-height: 8.4rem; padding: 1rem .45rem; border: 1px solid var(--line); background: linear-gradient(145deg,#283324,#182219); }
+.champions li { display: grid; border: 1px solid var(--line); background: linear-gradient(145deg,#283324,#182219); }
+.champions a { display: grid; align-content: center; gap: .55rem; min-height: 8.4rem; padding: 1rem .45rem; }
+.champions a:hover { background: #37422e; }
+.champions b { color: var(--gold); font-size: .77rem; font-weight: 500; }
 .champions span { color: var(--gold); font-size: .78rem; letter-spacing: .13em; }
 .champions strong { font: 700 clamp(1.2rem, 2.5vw, 1.9rem) var(--serif); letter-spacing: -.035em; overflow-wrap: anywhere; }
 .champions small { color: var(--muted); font-size: .76rem; }
@@ -107,6 +110,28 @@ figcaption strong { font: 700 clamp(1.08rem, 2vw, 1.5rem) var(--serif); }
 footer { padding: 1.8rem 1rem; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font: 1rem var(--serif); }
 footer span { color: var(--gold); font-size: .55em; margin: 0 .8em; vertical-align: .15em; }
 
+.archive-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding: .6rem clamp(1rem,5vw,4rem); }
+.archive-bar a { display: inline-block; padding: .7rem 0; color: var(--gold); }
+.archive-bar span { color: var(--muted); font: .9rem var(--serif); }
+.archive { display: grid; grid-template-columns: minmax(15rem, 2fr) minmax(0, 3fr); align-items: center; gap: 1.5rem 3rem; padding-block: clamp(2rem, 6vw, 5rem); }
+.archive-copy h1 { margin: .6rem 0; font-size: clamp(2.6rem, 6vw, 5rem); overflow-wrap: anywhere; }
+.archive-copy time { color: var(--muted); }
+.territory-count { margin: 1.3rem 0; }
+.territory-count strong { font: 700 2.2rem var(--serif); color: var(--gold); }
+.archive nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+.archive nav > * { display: grid; place-items: center; padding: .2rem .6rem; min-height: 44px; border: 1px solid var(--line); font-size: .85rem; }
+.archive nav a:hover, .archive nav [aria-current] { background: var(--gold); color: var(--ink); }
+.archive-map { background: radial-gradient(ellipse at center, #304035, #1a261e 75%); padding: .75rem; }
+.archive-map img { display: block; width: 100%; height: auto; max-height: 66vh; }
+.archive-map figcaption { position: static; justify-content: center; flex-wrap: wrap; gap: .5rem 1rem; padding: .8rem 0 .25rem; background: transparent; }
+.archive-map figcaption span { color: var(--paper); font: .83rem sans-serif; }
+.archive-map figcaption span::before { content: ''; display: inline-block; width: .8em; height: .8em; margin-right: .4em; background: #d5b47a; border: 1px solid var(--line); }
+.archive-map figcaption span + span::before { background: #505f54; }
+.archive-places { grid-column: 1 / -1; border-block: 1px solid var(--line); }
+.archive-places summary { cursor: pointer; padding: 1rem .2rem; color: var(--gold); }
+.archive-places summary:focus-visible { outline: 2px solid var(--gold); }
+.archive-places ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(4rem,1fr)); gap: .65rem; padding: 0; margin: 0 0 1.2rem; list-style: none; }
+
 @media (max-width: 660px) {
   .masthead { gap: .6rem; }
   .brand { font-size: .99rem; }
@@ -124,4 +149,7 @@ footer span { color: var(--gold); font-size: .55em; margin: 0 .8em; vertical-ali
   .champions li:last-child { grid-column: 1 / -1; }
   .battle-scenes { grid-template-columns: 1fr; }
   .gallery { padding-bottom: 3.2rem; }
+  .archive { grid-template-columns: minmax(0,1fr); }
+  .archive nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .archive nav > * { padding-inline: .1rem; }
 }

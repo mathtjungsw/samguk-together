@@ -14,5 +14,18 @@ export function finishSeason(s,at,reason){
   return true;
 }
 export function seasonVictory(s){const x=s.season;if(!x?.endedAt)return null;const names=(x.winners||[]).map(id=>s.players[id]?.name||'군주'),who=names.join(' · ');return {title:!names.length?'이번 쟁패가 막을 내렸습니다':names.length>1?'천하의 영광을 나누다':x.reason==='conquest'?`천하의 패자, ${who}`:`사흘 쟁패의 승자, ${who}`,text:!names.length?'이번 시즌은 패권을 겨룬 군주 없이 막을 내렸습니다. 다음 전장에서 다시 만나요.':names.length>1?`난세의 군웅이 사흘을 겨루었으나 강토의 크기는 우열을 가리지 못했습니다. ${who}, 여러 군주의 위업을 함께 역사에 새깁니다.`:x.reason==='conquest'?`${who} 군주께서 난세를 평정하고 천하의 패업을 이루셨습니다. 그 이름을 삼국지 지난 역사에 길이 새깁니다!`:`사흘의 쟁패 끝에 가장 넓은 강토를 거머쥔 ${who} 군주께 천하의 영광을 바칩니다. 그 위업을 삼국지 지난 역사에 길이 새깁니다!`};}
-export function closeIfWon(s,now){if(!s.season||s.season.endedAt)return false;const max=Math.max(0,...seasonRows(s).map(p=>p.territories));return s.season.deadline>0&&now>=s.season.deadline?finishSeason(s,s.season.deadline,'time'):max>=conquestTarget?finishSeason(s,now,'conquest'):false;}
+export function closeIfWon(s, now) {
+  if (!s.season || s.season.endedAt) return false;
+  if (s.season.deadline > 0 && now >= s.season.deadline) {
+    return finishSeason(s, s.season.deadline, 'time');
+  }
+  const counts = new Map();
+  for (const {owner} of Object.values(s.territories)) {
+    if (!owner || !Object.hasOwn(s.players, owner)) continue;
+    const count = (counts.get(owner) || 0) + 1;
+    if (count >= conquestTarget) return finishSeason(s, now, 'conquest');
+    counts.set(owner, count);
+  }
+  return false;
+}
 export const seasonClosed=(s,now)=>!!s?.season&&(!!s.season.endedAt||s.season.deadline>0&&now>=s.season.deadline);

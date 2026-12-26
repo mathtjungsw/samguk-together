@@ -17,7 +17,7 @@
     <section class="map-section">
       <div class="map-card" id="map-card">
         <div class="map-toolbar"><div class="map-mode-controls"><div class="map-tabs" role="tablist" aria-label="지도 정보 모드"><button data-map-theme="overview" role="tab" aria-selected="true">천하 판세</button><button data-map-theme="war" role="tab" aria-selected="false">전쟁 준비</button></div><button id="map-summary-toggle" class="map-summary-toggle" aria-controls="map-strategy" aria-expanded="true">요약 접기 ▴</button></div><div class="map-actions"><button id="fit-own">내 영토 보기</button><select id="map-info" aria-label="지도 상태"><option value="basic">기본</option><option value="ready">영토 대기</option><option value="full">정원 도달</option></select><button data-zoom="out" aria-label="지도 축소">−</button><button data-zoom="all" aria-label="지도 전체 보기"><span data-map-zoom>100%</span></button><button data-zoom="in" aria-label="지도 확대">+</button></div></div>
-        <div id="map-strategy" class="map-strategy"></div><div class="map-viewport"><svg role="group" aria-label="90개 영토 지도. 영토를 선택해 주둔 병력을 확인하세요."></svg></div>
+        <div id="map-strategy" class="map-strategy"></div><div id="bounty-routes" aria-label="토벌 경로 선택" hidden></div><div class="map-viewport"><svg role="group" aria-label="90개 영토 지도. 영토를 선택해 주둔 병력을 확인하세요."></svg></div>
         <details class="map-legend"><summary>군주별 색상</summary><div id="ruler-legend"></div></details><div class="map-caption"><span><i class="legend-own"></i>내 영토 <i class="legend-neutral"></i>중립</span><span id="map-hint">거점을 선택해 영토와 병력을 확인하세요.</span></div>
       </div>
     </section>

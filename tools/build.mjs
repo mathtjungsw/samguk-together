@@ -1,8 +1,14 @@
 import {build} from 'esbuild';
-import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
+import {cp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {buildFarewell} from './build-farewell.mjs';
 const config=JSON.parse(await readFile('firebase-config.json','utf8'));
+// Pages publishes this entire directory, including anything left by a previous build.
+const repo=dirname(dirname(fileURLToPath(import.meta.url)));
+if(process.cwd()!==repo) throw Error('삼국 온라인 프로젝트 폴더에서 빌드해 주세요.');
+await rm(join(repo,'dist'),{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
 if(config.siteClosed){
   await buildFarewell();
