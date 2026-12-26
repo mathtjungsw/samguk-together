@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101812">
+  <title>시즌 {{season}} 우승 영토 · 삼국 함께 천하</title>
+  <link rel="stylesheet" href="./farewell.css">
+</head>
+<body class="season-page">
+  <header class="archive-bar"><a href="./index.html#champions">← 정규 시즌 우승자</a><span>삼국 · 함께 천하</span></header>
+  <main class="archive content">
+    <div class="archive-copy">
+      <p class="eyebrow">삼국지 지난 역사 · 시즌 {{season}}</p>
+      <h1>{{names}}</h1>
+      <p><time datetime="{{iso}}">{{date}}</time> 종전</p>
+      <p class="territory-count"><strong>{{count}}</strong> / {{total}}곳 점령</p>
+      <nav aria-label="시즌별 기록">{{navigation}}</nav>
+    </div>
+    <figure class="archive-map">
+      <img src="./media/season-{{season}}.svg" alt="시즌 {{season}} {{names}}의 최종 점령지. 전체 지명은 아래 목록에서 확인할 수 있습니다.">
+      <figcaption><span>우승 군주의 영토</span><span>그 밖의 영토</span></figcaption>
+    </figure>
+    <details class="archive-places"><summary>점령한 도시 {{count}}곳 보기</summary><ul>{{places}}</ul></details>
+  </main>
+</body>
+</html>
